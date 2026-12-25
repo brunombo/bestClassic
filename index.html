@@ -34,7 +34,7 @@ summary{min-height:44px;padding:10px 0;cursor:pointer;font-weight:600;color:var(
 <div id="r" aria-live="polite"><p id="t">Appuyez sur « Tirer au sort ».</p><p id="c"></p><p id="m"></p>
 <div id="d" hidden><h2 style="margin-top:16px">Description</h2><p id="dt"></p><p id="ds"></p><p><a id="wk" href="#" target="_blank" rel="noopener noreferrer">Chercher cette œuvre sur Wikipédia</a></p>
 <p><button id="res" type="button">Résumer avec Claude</button></p><div aria-live="polite"><p id="rt"></p><p id="rs"></p></div></div></div>
-<details id="cfg"><summary>Configurer Claude (clé API)</summary>
+<details id="cfg"><summary id="cs">Configurer Claude (clé API)</summary>
 <form id="kf" autocomplete="off">
 <p><label for="key">Clé API Anthropic</label><br><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
 <div class="row"><button type="submit">Enregistrer la clé</button><button id="del" type="button">Oublier la clé</button></div>
@@ -104,10 +104,10 @@ dt.textContent=!sample?"Description indisponible : connexion à Wikipédia impos
 const KEY="bestClassic.anthropicKey";
 let courante=null,ctlR=null;
 const lireCle=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return ""}};
-function etatCle(msg){$("ks").textContent=msg||(lireCle()?"Une clé est enregistrée dans ce navigateur.":"Aucune clé enregistrée.");}
+function etatCle(msg){const k=!!lireCle();$("cs").textContent="Configurer Claude (clé API) — "+(k?"clé enregistrée ✓":"aucune clé");$("key").placeholder=k?"Clé enregistrée (masquée)":"";$("ks").textContent=msg||(k?"Une clé est enregistrée dans ce navigateur.":"Aucune clé enregistrée.");}
 $("kf").addEventListener("submit",e=>{e.preventDefault();const v=$("key").value.trim();
 if(!v){etatCle("Saisissez une clé avant d'enregistrer.");return;}
-try{localStorage.setItem(KEY,v);$("key").value="";etatCle("Clé enregistrée dans ce navigateur.");}catch(err){etatCle("Ce navigateur refuse l'enregistrement.");}});
+try{localStorage.setItem(KEY,v);if(localStorage.getItem(KEY)!==v)throw new Error("relecture impossible");$("key").value="";etatCle("Clé enregistrée dans ce navigateur.");}catch(err){etatCle("Ce navigateur refuse l'enregistrement ("+(err.name||"erreur")+"). Vérifiez que les cookies et données de site ne sont pas bloqués.");}});
 $("del").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}$("key").value="";etatCle("Clé effacée.");});
 etatCle();
 function resetResume(){if(ctlR)ctlR.abort();ctlR=null;$("rt").textContent="";$("rs").textContent="";$("res").disabled=false;}
